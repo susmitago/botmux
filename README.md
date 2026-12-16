@@ -90,6 +90,9 @@ botmux start
 
 ## 社区 · 贡献
 
+- 提交适配器改动前请阅读[贡献指南](CONTRIBUTING.md)，排查版本差异可查阅[更新日志](CHANGELOG.md)。
+- 涉及令牌或私聊内容的问题，请按[安全报告流程](SECURITY.md)处理，避免在公开讨论中贴出敏感信息。
+
 - 🎬 **视频介绍**：[观看演示](https://deepcoldy.github.io/botmux/img/video-promo.mp4)
 - 💬 **交流群**：[关于 & 资源](https://deepcoldy.github.io/botmux/about)页提供内部与外部群扫码入口，内部用户可优先加入内部群。
 - 🤝 **参与贡献**：欢迎提交 [Issue](https://github.com/deepcoldy/botmux/issues) / PR；新增适配器见[多 CLI 适配器](https://deepcoldy.github.io/botmux/adapters)。
