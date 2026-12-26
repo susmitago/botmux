@@ -926,6 +926,10 @@ describe('non-finite persisted timestamps', () => {
         ['failed-failedAt', `{"status":"failed","createdAt":1000,"failedAt":${literal},"errorCode":"no_output","reason":"dispatch_unknown"}`],
         ['interrupted-createdAt', `{"status":"interrupted","createdAt":${literal},"interruptedAt":1100}`],
         ['interrupted-interruptedAt', `{"status":"interrupted","createdAt":1000,"interruptedAt":${literal}}`],
+        ['pending-completedAt', `{"status":"pending","createdAt":1000,"completedAt":${literal}}`],
+        ['pending-failedAt', `{"status":"pending","createdAt":1000,"failedAt":${literal}}`],
+        ['pending-interruptedAt', `{"status":"pending","createdAt":1000,"interruptedAt":${literal}}`],
+        ['completed-failedAt', `{"status":"completed","createdAt":1000,"completedAt":1100,"failedAt":${literal},"content":"x"}`],
       ] as const) {
         const sid = `sess_nonfinite_${literal.replace(/[^0-9]/g, '')}_${label}`;
         seedRaw(sid, `{"trg_bad":${entry}}`);
@@ -959,9 +963,12 @@ describe('non-finite persisted timestamps', () => {
     const sid = 'sess_finite_ok';
     seedRaw(sid, '{"trg_ok":{"status":"completed","createdAt":1000,"completedAt":1100,"content":"x"},'
       + '"trg_fail":{"status":"failed","createdAt":1000,"failedAt":1200,"errorCode":"no_output","reason":"dispatch_unknown"},'
-      + '"trg_int":{"status":"interrupted","createdAt":1000,"interruptedAt":1300}}');
+      + '"trg_int":{"status":"interrupted","createdAt":1000,"interruptedAt":1300},'
+      + '"trg_mixed":{"status":"completed","createdAt":1000,"completedAt":1400,"failedAt":1200,"content":"x"}}');
     expect(lookupStrict(sid, 'trg_ok')?.result.completedAt).toBe(1100);
     expect(lookupStrict(sid, 'trg_fail')?.result.failedAt).toBe(1200);
     expect(lookupStrict(sid, 'trg_int')?.result.interruptedAt).toBe(1300);
+    // 其它 status 残留的有限时间戳仍被容忍
+    expect(lookupStrict(sid, 'trg_mixed')?.result.completedAt).toBe(1400);
   });
 });

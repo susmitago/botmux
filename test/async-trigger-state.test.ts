@@ -376,3 +376,23 @@ describe('resolveAsyncTriggerState — four resolved states carry ok:true', () =
     for (const i of inputs) expect(resolveAsyncTriggerState(i).ok).toBe(true);
   });
 });
+
+describe('stored timestamps Date cannot hold', () => {
+  it('answers without finishedAt instead of throwing RangeError', () => {
+    // Infinity 来自 JSON 的 1e400；8.64e15 是 Date 能表示的最大毫秒数。
+    for (const bad of [Infinity, -Infinity, 8.64e15 + 1]) {
+      for (const result of [
+        { status: 'completed', content: 'x', completedAt: bad },
+        { status: 'interrupted', interruptedAt: bad },
+        { status: 'failed', failedAt: bad, errorCode: 'no_output', reason: 'dispatch_unknown' },
+        { status: 'failed', failedAt: bad, errorCode: 'trigger_failed', reason: 'turn_terminal', terminalErrorCode: 'x' },
+      ] as const) {
+        const r = resolveAsyncTriggerState({
+          sessionId: 's1', liveActive: false, storedStatus: 'closed', persisted: { triggerId: 'trg_a', result },
+        });
+        expect(r.state, `${result.status} ${bad}`).toBe(result.status);
+        expect(r.finishedAt).toBeUndefined();
+      }
+    }
+  });
+});

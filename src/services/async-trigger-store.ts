@@ -155,6 +155,12 @@ function isValidPersistedResult(value: unknown): value is PersistedAsyncTriggerR
   }
   if (status === 'completed' && !isFiniteNumber(value.completedAt)) return false;
   if (status === 'interrupted' && !isFiniteNumber(value.interruptedAt)) return false;
+  // A terminal timestamp left by another status is tolerated, but only as a
+  // finite number: JSON reads 1e400 as Infinity, and a rewrite of the file
+  // would store it as null.
+  for (const at of [value.completedAt, value.failedAt, value.interruptedAt]) {
+    if (at !== undefined && !isFiniteNumber(at)) return false;
+  }
   // steerParkedBy only makes sense on a parked-pending steer member; a present
   // non-string/empty value is a corrupt marker (fail-closed, like the fields
   // above), and it must never ride a terminal record.
